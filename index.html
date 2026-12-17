@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARKET GO — Маркетплейс</title>
+<meta name="theme-color" content="#111827">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#172033}
+header{background:#111827;color:white;padding:18px 5%;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{font-size:27px;font-weight:900;color:#58e0a0}
+.logo span{color:white}
+button{border:0;border-radius:10px;padding:12px 18px;font-size:15px;cursor:pointer}
+.primary{background:#20c981;color:#071b12;font-weight:bold}
+.secondary{background:#273449;color:white}
+.search{display:flex;gap:8px;margin-top:16px}
+.search input{flex:1;min-width:0;padding:14px;border:0;border-radius:10px;font-size:16px}
+main{max-width:1200px;margin:auto;padding:25px 18px}
+.hero{background:linear-gradient(120deg,#142338,#176c58);color:white;padding:30px;border-radius:20px;margin-bottom:25px}
+.hero h1{font-size:32px;margin:0 0 12px}
+.hero p{color:#d1e8df;line-height:1.5}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:12px 0 22px}
+.cat{background:white;border:1px solid #e3e7ed;white-space:nowrap}
+.cat.active{background:#172033;color:white}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
+.card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 3px 14px #0000000a}
+.photo{height:180px;background:#e6ebf2;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.info{padding:14px}
+.price{font-size:21px;font-weight:bold;margin:8px 0}
+.title{font-size:16px;line-height:1.4;min-height:44px}
+.city{color:#778196;font-size:13px;margin-top:9px}
+.heart{float:right;background:#f0f3f7;padding:7px 10px}
+.empty{text-align:center;padding:35px;color:#7a8495}
+footer{text-align:center;padding:30px;color:#788194}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;overflow:auto;padding:20px}
+.modal-box{background:white;max-width:500px;margin:30px auto;padding:24px;border-radius:18px}
+.modal-box h2{margin-top:0}
+form input,form textarea,form select{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #d5dbe5;border-radius:9px;font-size:16px}
+form textarea{height:100px}
+.form-buttons{display:flex;gap:10px}
+.form-buttons button{flex:1}
+.notice{font-size:12px;color:#778196;line-height:1.5}
+@media(max-width:900px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){
+.grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.photo{height:145px}
+.info{padding:10px}
+.price{font-size:18px}
+.title{font-size:14px}
+.hero h1{font-size:25px}
+header{padding:14px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="top">
+<div class="logo">MARKET <span>GO</span></div>
+<button class="primary" onclick="openModal()">＋ Разместить объявление</button>
+</div>
+<div class="search">
+<input id="search" placeholder="Поиск товаров и объявлений..." oninput="render()">
+<button class="primary" onclick="render()">Найти</button>
+</div>
+</header>
+
+<main>
+<section class="hero">
+<h1>Покупай. Продавай. Двигайся вперёд.</h1>
+<p>MARKET GO — твой маркетплейс для покупки и продажи товаров.</p>
+<button class="primary" onclick="openModal()">Продать товар</button>
+</section>
+
+<div class="section-head">
+<h2>Категории</h2>
+</div>
+
+<div class="categories" id="categories">
+<button class="cat active" onclick="setCategory('Все',this)">Все товары</button>
+<button class="cat" onclick="setCategory('Электроника',this)">📱 Электроника</button>
+<button class="cat" onclick="setCategory('Одежда',this)">👕 Одежда</button>
+<button class="cat" onclick="setCategory('Дом',this)">🏠 Дом</button>
+<button class="cat" onclick="setCategory('Транспорт',this)">🚗 Транспорт</button>
+<button class="cat" onclick="setCategory('Спорт',this)">⚽ Спорт</button>
+<button class="cat" onclick="setCategory('Детское',this)">🧸 Детское</button>
+<button class="cat" onclick="setCategory('Другое',this)">📦 Другое</button>
+</div>
+
+<div class="section-head">
+<h2>Свежие объявления</h2>
+<button class="secondary" onclick="showFavorites()">♥ Избранное</button>
+</div>
+
+<div class="grid" id="grid"></div>
+<div id="empty" class="empty" style="display:none">Объявлений пока нет. Попробуй изменить поиск.</div>
+</main>
+
+<footer>
+<strong>MARKET GO</strong><br>
+Твоя площадка объявлений.<br>
+© 2026 MARKET GO
+</footer>
+
+<div class="modal" id="modal">
+<div class="modal-box">
+<h2>Новое объявление</h2>
+<form id="listingForm">
+<label>Название товара</label>
+<input id="title" required maxlength="100" placeholder="Например, смартфон">
+
+<label>Цена в рублях</label>
+<input id="price" type="number" min="0" required placeholder="15000">
+
+<label>Категория</label>
+<select id="category">
+<option>Электроника</option>
+<option>Одежда</option>
+<option>Дом</option>
+<option>Транспорт</option>
+<option>Спорт</option>
+<option>Детское</option>
+<option>Другое</option>
+</select>
+
+<label>Город</label>
+<input id="city" required placeholder="Ваш город">
+
+<label>Описание товара</label>
+<textarea id="description" required placeholder="Расскажи о товаре"></textarea>
+
+<label>Ссылка на фотографию (необязательно)</label>
+<input id="image" type="url" placeholder="https://example.com/photo.jpg">
+
+<div class="form-buttons">
+<button type="button" class="secondary" onclick="closeModal()">Отмена</button>
+<button type="submit" class="primary">Опубликовать</button>
+</div>
+<p class="notice">Пока объявления сохраняются в браузере этого устройства. Для публикации на сервере потребуется подключить базу данных.</p>
+</form>
+</div>
+</div>
+
+<script>
+const demo=[
+{id:1,title:"Смартфон Samsung Galaxy",price:18500,category:"Электроника",city:"Оренбург",image:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500",description:"Смартфон в хорошем состоянии"},
+{id:2,title:"Наушники беспроводные",price:3200,category:"Электроника",city:"Москва",image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500",description:"Беспроводные наушники"},
+{id:3,title:"Стильные кроссовки",price:4500,category:"Одежда",city:"Казань",image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500",description:"Кроссовки для повседневной носки"},
+{id:4,title:"Удобное компьютерное кресло",price:8900,category:"Дом",city:"Оренбург",image:"https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=500",description:"Удобное кресло для работы"},
+{id:5,title:"Горный велосипед",price:15000,category:"Транспорт",city:"Самара",image:"https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=500",description:"Велосипед для прогулок"},
+{id:6,title:"Спортивный мяч",price:1800,category:"Спорт",city:"Уфа",image:"https://images.unsplash.com/photo-1614632537423-1e3c9e6c6a9c?w=500",description:"Спортивный мяч"}
+];
+
+let userItems=[];
+let category="Все";
+let favorites=[];
+let favoritesOnly=false;
+
+try{
+userItems=JSON.parse(localStorage.getItem("marketItems")||"[]");
+favorites=JSON.parse(localStorage.getItem("marketFavorites")||"[]");
+}catch(e){}
+
+function allItems(){return [...userItems,...demo]}
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let items=allItems().filter(x=>
+(category==="Все"||x.category===category)&&
+(x.title.toLowerCase().includes(q)||x.description.toLowerCase().includes(q)||x.city.toLowerCase().includes(q))
+);
+if(favoritesOnly)items=items.filter(x=>favorites.includes(x.id));
+document.getElementById("empty").style.display=items.length?"none":"block";
+document.getElementById("grid").innerHTML=items.map(x=>`
+<div class="card">
+<div class="photo">
+${x.image?`<img src="${safe(x.image)}" alt="${safe(x.title)}" onerror="this.style.display='none'">`:"📦"}
+</div>
+<div class="info">
+<button class="heart" onclick="toggleFavorite(${x.id})">${favorites.includes(x.id)?"❤️":"♡"}</button>
+<div class="price">${Number(x.price).toLocaleString("ru-RU")} ₽</div>
+<div class="title">${safe(x.title)}</div>
+<div class="city">${safe(x.city)} · ${safe(x.category)}</div>
+<button class="secondary" style="width:100%;margin-top:12px" onclick="details(${x.id})">Подробнее</button>
+</div>
+</div>`).join("");
+}
+
+function safe(s){
+return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function setCategory(c,b){
+category=c;
+favoritesOnly=false;
+document.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+render();
+}
+
+function toggleFavorite(id){
+if(favorites.includes(id))favorites=favorites.filter(x=>x!==id);
+else favorites.push(id);
+localStorage.setItem("marketFavorites",JSON.stringify(favorites));
+render();
+}
+
+function showFavorites(){
+favoritesOnly=!favoritesOnly;
+render();
+}
+
+function details(id){
+let x=allItems().find(x=>x.id===id);
+if(x)alert(x.title+"\n\n"+x.description+"\n\nЦена: "+Number(x.price).toLocaleString("ru-RU")+" ₽\nГород: "+x.city+"\n\nЧат с продавцом появится после подключения базы данных.");
+}
+
+function openModal(){document.getElementById("modal").style.display="block"}
+function closeModal(){document.getElementById("modal").style.display="none"}
+
+document.getElementById("listingForm").addEventListener("submit",function(e){
+e.preventDefault();
+let item={
+id:Date.now(),
+title:document.getElementById("title").value,
+price:Number(document.getElementById("price").value),
+category:document.getElementById("category").value,
+city:document.getElementById("city").value,
+description:document.getElementById("description").value,
+image:document.getElementById("image").value
+};
+userItems.unshift(item);
+localStorage.setItem("marketItems",JSON.stringify(userItems));
+this.reset();
+closeModal();
+category="Все";
+render();
+alert("Объявление добавлено!");
+});
+
+render();
+</script>
+</body>
+</html>
